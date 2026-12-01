@@ -27,10 +27,12 @@ hub_repo = repository_rule(
 # Therefore, it needs to remain a constant dictionary which can be parsed by the python ast module.
 _ARCHIVES = {
     "presign_perso": {
-        "url": "https://github.com/lowRISC/ot-sku/releases/download/FAKE_BUILD_20260518_rc00/presign_perso.tar.xz",
+        "url": "https://github.com/pete-lowrisc/ot-sku/releases/download/RELTEST_MAIN_01122026_TAG/presign_perso.tar.xz",
+        "sha256": "3e9228c319a7994b873ecc5c560937f83a529dca13d4ad800ceb81204aa37f51",
     },
     "presign_rom_ext": {
-        "url": "https://github.com/lowRISC/ot-sku/releases/download/FAKE_BUILD_20260518_rc00/presign_rom_ext.tar.xz",
+        "url": "https://github.com/pete-lowrisc/ot-sku/releases/download/RELTEST_MAIN_01122026_TAG/presign_rom_ext.tar.xz",
+        "sha256": "40a46c89d78a16cc879a5402aad6e3f348786ebc60fa2ce099aa384e7b69514f",
     },
     "perso_release": {
         "url": "https://github.com/lowRISC/ot-sku/releases/download/FAKE_RELEASE_20260518_rc00/perso_release.tar.xz",
