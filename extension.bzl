@@ -59,16 +59,22 @@ hub_repo = repository_rule(
 # Therefore, it needs to remain a constant dictionary which can be parsed by the python ast module.
 _ARCHIVES = {
     "presign_perso": {
-        "url": "https://github.com/lowRISC/ot-sku/releases/download/FAKE_BUILD_20260518_rc00/presign_perso.tar.xz",
+        "url": "https://github.com/pete-lowrisc/ot-sku/releases/download/archives_release_json_PRESIGN_RELEASE/presign_perso.tar.xz",
+        "digest": "sha256:506ea981ccd07dcff464b846913c2be8395a534e1cf61ea669ccbbab9b95bc2a",
     },
     "presign_rom_ext": {
-        "url": "https://github.com/lowRISC/ot-sku/releases/download/FAKE_BUILD_20260518_rc00/presign_rom_ext.tar.xz",
+        "url": "https://github.com/pete-lowrisc/ot-sku/releases/download/archives_release_json_PRESIGN_RELEASE/presign_rom_ext.tar.xz",
+        "digest": "sha256:a296638362f87fd2b8a2bab367550239e069edfe1c44029893724c17481fe80e",
     },
     "perso_release": {
         "url": "https://github.com/lowRISC/ot-sku/releases/download/FAKE_RELEASE_20260518_rc00/perso_release.tar.xz",
     },
     "rom_ext_release": {
         "url": "https://github.com/lowRISC/ot-sku/releases/download/FAKE_RELEASE_20260518_rc00/rom_ext_release.tar.xz",
+    },
+    "prerelease_info": {
+        "url": "https://github.com/pete-lowrisc/ot-sku/releases/download/archives_release_json_PRESIGN_RELEASE/release_info.json",
+        "digest": "sha256:d62e6891e5cae1e05171fdb1e059dabdeb6412c6130ae00a165c8ad725cc0a65",
     },
 }
 
