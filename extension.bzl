@@ -67,14 +67,20 @@ _ARCHIVES = {
         "digest": "sha256:65bdde8e7007672f7b44536d7f9790c4a97f994962ec8b02c9b85b8c497b8070",
     },
     "perso_release": {
-        "url": "https://github.com/lowRISC/ot-sku/releases/download/FAKE_RELEASE_20260518_rc00/perso_release.tar.xz",
+        "url": "https://github.com/pete-lowrisc/ot-sku/releases/download/archives_release_json_POSTSIGN_RELEASE/perso_release.tar.xz",
+        "digest": "sha256:303621f4108f7ab142a3033102f761b71cdef9e9ebd81e6fca44a561e3c78f7f",
     },
     "rom_ext_release": {
-        "url": "https://github.com/lowRISC/ot-sku/releases/download/FAKE_RELEASE_20260518_rc00/rom_ext_release.tar.xz",
+        "url": "https://github.com/pete-lowrisc/ot-sku/releases/download/archives_release_json_POSTSIGN_RELEASE/rom_ext_release.tar.xz",
+        "digest": "sha256:c7c39feb5ebec87a0f924edd89e3c97ece6c99c537f88768fdabeb8423d94152",
     },
     "prerelease_info": {
         "url": "https://github.com/pete-lowrisc/ot-sku/releases/download/archives_release_json_PRESIGN_RELEASE/release_info.json",
         "digest": "sha256:04ff662f2bbe80c3139dfd678254e432eccb5e40d4ec35f03efe81ec33ba0b60",
+    },
+    "release_info": {
+        "url": "https://github.com/pete-lowrisc/ot-sku/releases/download/archives_release_json_POSTSIGN_RELEASE/release_info.json",
+        "digest": "sha256:e35089a27309a767fb030e2a61301c20ec759ae090ada82f66c33d9fcacfa1d8",
     },
 }
 
