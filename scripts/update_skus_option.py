@@ -96,7 +96,10 @@ def main(argv):
     args.release_repo = repo_info["nameWithOwner"]
 
     # Options to use when running bazel
-    args.bazelisk = args.ot_sku_repo / 'bazelisk.sh'
+    if not args.bazelisk:
+        args.bazelisk = args.ot_sku_repo / 'bazelisk.sh'
+
+    print_debug(args, f"Using bazel binary '{args.bazelisk}'...")
     args.bazel_opts = []
     #    f"--override_module=ot_provisioning_exts={args.ot_sku_repo}",
     #]

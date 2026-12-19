@@ -31,6 +31,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           ot-sku/scripts/update_skus_option.py \
-            --gha-console
+            --gha-console \
             --verbose \
             --bazel-bin=bazelisk
