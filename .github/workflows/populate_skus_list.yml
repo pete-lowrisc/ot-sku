@@ -4,7 +4,9 @@
 
 name: Populate SKUs list
 on:
-  workflow_dispatch:
+  push:
+    branches:
+      - testing_multi_sku
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
