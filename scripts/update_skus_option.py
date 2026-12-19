@@ -15,6 +15,7 @@ from pathlib import Path
 from common import (
     parse_json,
     print_error,
+    print_debug,
     push_commit,
     run_gh_or_exit,
     run_or_exit,
@@ -71,11 +72,11 @@ def main(argv):
         print_error(args, f"{args.ot_sku_repo} does not seem to point to the ot-sku repository")
 
     # Prepare full filename now we have the repo
-    args.github_yaml = validate_filename(Path(args.ot_sku_repo) / args.github_yaml, [".yml"])
+    args.github_yaml = validate_filename(args, Path(args.ot_sku_repo) / args.github_yaml, [".yml"])
     if not args.github_yaml:
         return 1
     
-    args.cfg_bzl = validate_filename(Path(args.ot_sku_repo) / args.cfg_bzl, [".bzl"])    
+    args.cfg_bzl = validate_filename(args, Path(args.ot_sku_repo) / args.cfg_bzl, [".bzl"])    
     if not args.cfg_bzl:
         return 1
 
@@ -119,8 +120,10 @@ def main(argv):
 
     if sorted(available_skus) == sorted(yaml_skus):
         # Nothing to do!
+        print_debug(args, "SKUs list is already up to date")
         return 0
 
+    print_debug(args, "SKUs list requires updating...")
     # Ascertain current branch name
     curr_branch = run_or_exit(
         args,
@@ -144,6 +147,7 @@ def main(argv):
     # Get the original
     orig_yaml = get_file_content(args, curr_branch, args.github_yaml)
 
+    print_debug(args, "Pushing updated YAML...")
     # Push commit of the update
     push_commit(
         args, curr_branch,
@@ -151,6 +155,7 @@ def main(argv):
         orig_yaml, new_yaml_content.encode('utf-8')
     )
 
+    print_debug(args, "Update complete")
     return 0
 
 
