@@ -28,7 +28,7 @@ jobs:
       
       - name: Update SKUs in YAML
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.WORKFLOW_PAT }}
         run: |
           ot-sku/scripts/update_skus_option.py \
             --gha-console \
