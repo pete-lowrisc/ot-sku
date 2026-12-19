@@ -2,7 +2,7 @@
 # Licensed under the Apache License, Version 2.0, see LICENSE for details.
 # SPDX-License-Identifier: Apache-2.0
 
-load("//:defs.bzl", "check_skus_rule", "print_json_test")
+load("//:defs.bzl", "check_skus_rule", "print_json_test", "print_line")
 
 EXT_EARLGREY_OTP_CFGS = {
     "ot01": "@provisioning_exts//open/otp/ot01:ot01_otp_consts",
@@ -162,6 +162,12 @@ def print_skus(name):
     print_json_test(
         name = name,
         json = json.encode(EXT_EARLGREY_SKUS),
+    )
+
+def print_sku_keys(name):
+    print_line(
+        name = name,
+        text = " ".join(sorted(EXT_EARLGREY_SKUS.keys())) + "\n",
     )
 
 def check_skus(name):

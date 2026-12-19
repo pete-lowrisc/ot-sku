@@ -6,7 +6,7 @@
 # EARLGREY_SKUS bazel dictionary.
 
 import json
-import pathlib
+from pathlib import Path
 import argparse
 import sys
 import ast
@@ -14,11 +14,16 @@ from typing import Optional
 
 EXT_EARLGREY_SKUS = "EXT_EARLGREY_SKUS"
 
+# validate_filename() is also in scripts/common.py.
+# It would be nice to have it only in one place but that
+# makes things a bit tricky with bazel, which will not allow
+# references outside the current tree.
+
 
 def validate_filename(extensions=None):
     """ Check if filename valid, and if extension is in list if applicable """
     def inner(filename_to_check):
-        filepath = pathlib.Path(filename_to_check)
+        filepath = Path(filename_to_check)
 
         if not filepath.is_file():
             raise argparse.ArgumentTypeError(
@@ -36,7 +41,7 @@ def validate_filename(extensions=None):
     return inner
 
 
-def parse_ast_to_dict(bazel_cfg_file: pathlib.Path, reqd_dict_name: str) -> Optional[dict]:
+def parse_ast_to_dict(bazel_cfg_file: Path, reqd_dict_name: str) -> Optional[dict]:
     """ Parse an existing cfg.bzl to get a python dict of the object of interest. """
     try:
         needed_stmts = [

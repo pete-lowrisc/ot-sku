@@ -29,3 +29,7 @@ python.toolchain(
 use_repo(python, "pythons_hub")
 
 register_toolchains("@pythons_hub//:all")
+
+# Expose the SKU configuration as a repository for local Bazel targets.
+provisioning_exts_hook = use_repo_rule("//:hook.bzl", "hook")
+provisioning_exts_hook(name = "provisioning_exts")

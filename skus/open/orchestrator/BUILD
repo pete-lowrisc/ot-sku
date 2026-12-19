@@ -26,6 +26,7 @@ sku_cert(
     for (sku, cfg) in STANDARD_SKUS.items()
 ]
 
+""" TODO : Check that all the above generates all the below!
 sku_cfg(
     name = "ot01_emulation",
     testonly = True,
@@ -86,3 +87,4 @@ sku_cfg(
     # TODO(ot-sku#13): Update this key to a real key after keygen.
     token_encrypt_key = "@lowrisc_opentitan//sw/device/silicon_creator/manuf/keys/sival:rma_unlock_enc_rsa3072.pub.der",
 )
+"""

@@ -1,0 +1,44 @@
+# Copyright lowRISC contributors (OpenTitan project).
+# Licensed under the Apache License, Version 2.0, see LICENSE for details.
+# SPDX-License-Identifier: Apache-2.0
+
+name: Populate SKUs list
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  update-workflows:
+    runs-on: ubuntu-22.04
+    # Do not run this flow when the branch is replicated on ot-sku-testing
+    if: github.repository != 'lowRISC/ot-sku-testing'
+    permissions:
+      # Needed to push a commit of the changed SKUs file.
+      contents: write
+    steps:
+      - name: Checkout (ot-sku)
+        uses: actions/checkout@v6
+        with:
+          path: ot-sku
+
+      - name: Install Python
+        shell: bash
+        run: |
+          uv python install 3.9
+          # Create a virtual environment for UV
+          uv venv ~/.local/share/venv
+          echo "$HOME/.local/share/venv/bin" >> "$GITHUB_PATH"
+          echo "VIRTUAL_ENV=$HOME/.local/share/venv" >> "$GITHUB_ENV"
+          working-directory: $GITHUB_WORKSPACE          
+      
+      - name: Update SKUs in YAML
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ot-sku/scripts/update_skus_option.py \
+            --gha-console
+            --verbose \
+            --bazel-bin=bazelisk

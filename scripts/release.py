@@ -8,61 +8,25 @@ import ast
 import base64
 import json
 import re
-import subprocess
 import sys
 import tempfile
 from pathlib import Path
 from urllib.parse import (urlparse, unquote_plus, parse_qsl)
 
-
-def print_info(pargs, msg):
-    if pargs.gha_console:
-        print(f"::notice::{msg}")
-    else:
-        print(f"info: {msg}")
-
-
-def print_warning(pargs, msg):
-    if pargs.gha_console:
-        print(f"::warning::{msg}")
-    else:
-        print(f"warning: {msg}")
-
-
-def print_error(pargs, msg):
-    if pargs.gha_console:
-        print(f"::error::{msg}")
-    else:
-        print(f"error: {msg}")
-
-
-def print_debug(pargs, msg):
-    if not msg or pargs.verbose < 1:
-        return
-    print(f"debug: {msg}")
-
-
-def print_group(pargs, name, content):
-    if not content:
-        return
-    if pargs.gha_console:
-        print(f"::group::{name}")
-        print(content)
-        print("::endgroup::")
-    else:
-        print(f"==== {name} ====")
-        print(content)
-        print("===============")
-
-
-def parse_json(pargs, asset_msg, json_str):
-    try:
-        return json.loads(json_str)
-    except Exception as e:
-        print_error(pargs, f"cannot parse JSON of {asset_msg}")
-        print_group(pargs, "error", e)
-        print_group(pargs, "content info", json_str)
-        sys.exit(1)
+# Linter moans if just import "*" so explicitly list them all...
+from common import (
+    parse_json,
+    print_debug,
+    print_error,
+    print_group,
+    print_warning,
+    push_commit,
+    run_gh_or_exit,
+    run_or_exit,
+    get_common_args,
+    get_file_content,
+    get_file_content_on_current_checkout
+)
 
 
 def check_assets_match(*, archive_dict, asset_info_dict):
@@ -93,7 +57,9 @@ def read_extension_bzl(pargs, extension_bzl):
     # Look for an assignment to '_ARCHIVES'
     archives_assign = None
     for stmt in extension_ast.body:
-        if isinstance(stmt, ast.Assign) and len(stmt.targets) == 1 and stmt.targets[0].id == '_ARCHIVES':  # noqa:E501
+        if (isinstance(stmt, ast.Assign) and len(stmt.targets) == 1 and
+                isinstance(stmt.targets[0], ast.Name) and
+                stmt.targets[0].id == '_ARCHIVES'):  # noqa:E501
             archives_assign = stmt
     if not archives_assign:
         print_error(pargs, "could not find assignement to _ARCHIVES in extension.bzl")
@@ -101,7 +67,7 @@ def read_extension_bzl(pargs, extension_bzl):
 
     # Evaluate the original dictionary.
     if not isinstance(archives_assign.value, ast.Dict):
-        print_error("Cannot process _ARCHIVES in extension.bzl: a dictionary was expected")
+        print_error(pargs, "Cannot process _ARCHIVES in extension.bzl: a dictionary was expected")
         sys.exit(1)
     # Note that `literal_eval` is safe, it will not execute any python code. The downside
     # is that it only works for constants expressions but we know this is the case since
@@ -162,29 +128,6 @@ def modify_workflow_release(pargs, workflow_release, anchors):
     return ''.join(workflow_release)
 
 
-def run_or_exit(pargs, msg, *args, **kwargs):
-    kwargs["capture_output"] = True
-    print_debug(pargs, f"running: {args}")
-    res = subprocess.run(
-        *args,
-        **kwargs,
-    )
-    print_debug(pargs, f"return code is {res.returncode}")
-    print_debug(pargs, res.stderr.decode(errors='replace'))
-    if res.returncode != 0:
-        print_error(pargs, msg)
-        print_group(pargs, "stderr", res.stderr.decode(errors='replace'))
-        sys.exit(1)
-    return res.stdout
-
-
-def run_gh_or_exit(pargs, msg, cmd):
-    pre_cmd = [pargs.gh_bin]
-    if pargs.release_repo:
-        pre_cmd.extend(["-R", pargs.release_repo])
-    return run_or_exit(pargs, msg, pre_cmd + cmd, cwd=pargs.ot_sku_repo)
-
-
 def get_release_info(pargs, tag):
     # Get asset information so that we can update the archives in the extension.
     release_info = run_gh_or_exit(pargs, "cannot query release assets", [
@@ -214,40 +157,6 @@ def create_ref(pargs, msg_type, sha, ref):
 
 def create_branch(pargs, branch_sha, branch_name):
     create_ref(pargs, f"branch {branch_name}", branch_sha, f"refs/heads/{branch_name}")
-
-
-def get_file_content(pargs, ref, filename):
-    file_info = run_or_exit(
-        pargs,
-        f"cannot retrieve the content of {filename}",
-        [pargs.gh_bin, "api",
-         f"repos/{pargs.release_repo}/contents/{filename}?ref={ref}"],
-    ).decode('utf-8')
-    return parse_json(pargs, "file info", file_info)
-
-
-def get_file_content_on_current_checkout(pargs, filename):
-    return run_or_exit(
-        pargs,
-        f"cannot retrieve the content of {filename}",
-        ["git", "show", f"HEAD:{filename}"],
-        cwd=pargs.ot_sku_repo,
-    ).decode('utf-8').strip()
-
-
-def push_commit(pargs, branch_name, commit_msg, file_info, content):
-    filename = file_info["path"]
-    run_or_exit(
-        pargs,
-        f"cannot push commit to branch {branch_name} on github",
-        [pargs.gh_bin, "api", "--method", "PUT",
-         f"repos/{pargs.release_repo}/contents/{filename}",
-         "-f", f"message={commit_msg}",
-         "-f", f"branch={branch_name}",
-         "-f", "sha={}".format(file_info["sha"]),
-         "-f", b"content=" + base64.b64encode(content),
-         ],
-    )
 
 
 def create_pr(pargs, head, base, title, body):
@@ -426,7 +335,7 @@ def verify_archives_in_artefacts(pargs, release_artifacts, presign_release_info)
 
     # Sanity check for no assets (which is probably incorrect but we can't check them here)
     if not needed_asset_info:
-        print_warning("No presign assets in presign release - cannot check against codebase")
+        print_warning(pargs, "No presign assets in presign release - cannot check against codebase")
         return
 
     # For every and any asset entry in `needed_asset_info' there should be a matching entry in
@@ -695,26 +604,8 @@ def create_postsign_branch(pargs):
 
 
 def main(argv):
-    parser = argparse.ArgumentParser()
-    parser.add_argument(
-        '--gh-bin',
-        default="gh",
-        type=Path,
-        help="path to the gh binary (default is to search in PATH)",
-    )
-    parser.add_argument(
-        '--bazel-bin',
-        default="bazelisk",
-        type=Path,
-        help="path to the bazel/bazelisk binary to be used in the ot-sku repository " +
-        "(default is bazelisk, do NOT use OT bazelisk.sh!)",
-    )
-    parser.add_argument(
-        '--ot-sku-repo',
-        default=Path(__file__).parents[1],
-        type=Path,
-        help="path to the ot-sku repository (default is derived from the script path)",
-    )
+    common_parser = get_common_args()
+    parser = argparse.ArgumentParser(parents=[common_parser])
     parser.add_argument(
         '--ot-repo',
         type=Path,
@@ -747,18 +638,6 @@ def main(argv):
         'tag',
         metavar='TAG',
         help="release tag",
-    )
-    parser.add_argument(
-        '--verbose',
-        '-v',
-        action='count',
-        default=0,
-        help="increase verbosity level",
-    )
-    parser.add_argument(
-        '--gha-console',
-        action='store_true',
-        help="add Github action specific console workflow commands for debug/error messages",
     )
     parser.add_argument(
         '--skip-git-clean',
