@@ -131,6 +131,7 @@ def get_common_args():
     parser.add_argument(
         '--bazel-bin',
         default="bazelisk",
+        dest="bazelisk",
         type=Path,
         help="path to the bazel/bazelisk binary to be used in the ot-sku repository " +
         "(default is bazelisk, do NOT use OT bazelisk.sh!)",
