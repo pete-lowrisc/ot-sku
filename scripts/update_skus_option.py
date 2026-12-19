@@ -147,8 +147,8 @@ def main(argv):
     # Add an empty newline as yq doesn't seem to do so
     new_yaml_content += '\n'
 
-    # Get the original
-    orig_yaml = get_file_content(args, curr_branch, args.github_yaml)
+    # Get the original - for this we must use the relative path within the repo
+    orig_yaml = get_file_content(args, curr_branch, args.github_yaml.relative_to(Path(args.ot_sku_repo)))
 
     print_debug(args, "Pushing updated YAML...")
     # Push commit of the update
