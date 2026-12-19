@@ -10,6 +10,13 @@ on:
         description: SKU to release ("ot01", "fake_do_not_use", custom)
         required: true
         type: string
+        options:
+          - fake_do_not_use
+          - fake_do_not_use_emulation
+          - fake_do_not_use_staging
+          - ot01
+          - ot01_emulation
+          - ot01_staging
       release_tag:
         description: GitHub release tag
         required: true
@@ -38,7 +45,6 @@ on:
         required: true
         type: string
         default: earlgrey_1.0.0
-
 jobs:
   release:
     # Note: use the same runner as OpenTitan (see below).
@@ -51,7 +57,6 @@ jobs:
         uses: actions/checkout@v6
         with:
           path: ot-sku
-
       # Also checkout OT repository
       - name: Checkout (opentitan)
         uses: actions/checkout@v6
@@ -60,13 +65,11 @@ jobs:
           ref: ${{ inputs.ot_ref }}
           fetch-depth: 0 # Bitstream cache requires all commits.
           path: opentitan
-
       # Prepare environment using OpenTitan's CI action.
       - name: Prepare environment
         uses: ./opentitan/.github/actions/prepare-env
         with:
           working-directory: opentitan
-
       - name: Create release
         env:
           GH_TOKEN: ${{ github.token }}
