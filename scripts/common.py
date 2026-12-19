@@ -101,27 +101,6 @@ def push_commit(pargs, branch_name, commit_msg, file_info, content):
     )
 
 
-def validate_filename(extensions=None):
-    """ Check if filename valid, and if extension is in list if applicable """
-    def inner(filename_to_check):
-        filepath = Path(filename_to_check)
-
-        if not filepath.is_file():
-            raise argparse.ArgumentTypeError(
-                f"{filename_to_check} is not found or is not a valid file")
-
-        if extensions and filepath.suffix.lower() not in extensions:
-            raise argparse.ArgumentTypeError(
-                "{} must have one of the following extensions: {}".format(
-                    filename_to_check,
-                    ", ".join(f"'{x}'" for x in extensions)
-                )
-            )
-
-        return filepath
-    return inner
-
-
 def get_file_content(pargs, ref, filename):
     file_info = run_or_exit(
         pargs,

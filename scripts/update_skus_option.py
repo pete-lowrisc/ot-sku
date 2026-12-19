@@ -9,6 +9,7 @@
 
 import argparse
 import sys
+from pathlib import Path
 
 # Linter moans if just import "*" so explicitly list them all...
 from common import (
@@ -19,12 +20,30 @@ from common import (
     run_or_exit,
     get_common_args,
     get_file_content,
-    validate_filename
 )
 
 GET_SKUS_TARGET = "@provisioning_exts//:print_sku_names"
 WORKFLOW_FILE_KEY = ".on.workflow_dispatch.inputs.sku.options"
 GH_BOT_SIGNOFF_MSG = "\n\nSigned-off-by: github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>"  # noqa:E501
+
+
+def validate_filename(pargs, filename_to_check, extensions=None):
+    """ Check if filename valid, and if extension is in list if applicable """
+
+    filepath = Path(filename_to_check)
+
+    if not filepath.is_file():
+        print_error(pargs, f"{filename_to_check} is not found or is not a valid file")
+        return None
+    
+    if extensions and filepath.suffix.lower() not in extensions:
+        print_error(pargs, "{} must have one of the following extensions: {}".format(
+                    filename_to_check,
+                    ", ".join(f"'{x}'" for x in extensions)
+                )
+            )
+        return None
+    return filepath
 
 
 def main(argv):
@@ -34,15 +53,13 @@ def main(argv):
         '--github_yaml',
         help="Github actions YAML to be checked and updated",
         required=False,
-        default=r".github/workflows/pre-sign-release.yml",
-        type=validate_filename([".yml"])
+        default=r".github/workflows/pre-sign-release.yml"
     )
     parser.add_argument(
         '--cfg_bzl',
         help="Bazel cfg file to parse for SKUs",
         required=False,
-        default=r"skus/cfg.bzl",
-        type=validate_filename([".bzl"])
+        default=r"skus/cfg.bzl"
     )
 
     args = parser.parse_args()
@@ -52,7 +69,15 @@ def main(argv):
     args.ot_sku_repo = args.ot_sku_repo.resolve()
     if not (args.ot_sku_repo / 'MODULE.bazel').exists() or not (args.ot_sku_repo / 'extension.bzl').exists():  # noqa:E501
         print_error(args, f"{args.ot_sku_repo} does not seem to point to the ot-sku repository")
-        sys.exit(1)
+
+    # Prepare full filename now we have the repo
+    args.github_yaml = validate_filename(Path(args.ot_sku_repo) / args.github_yaml, [".yml"])
+    if not args.github_yaml:
+        return 1
+    
+    args.cfg_bzl = validate_filename(Path(args.ot_sku_repo) / args.cfg_bzl, [".bzl"])    
+    if not args.cfg_bzl:
+        return 1
 
     #args.ot_repo = args.ot_repo.resolve()
     #if not (args.ot_repo / 'MODULE.bazel').exists() or not (args.ot_repo / 'bazelisk.sh').exists():
