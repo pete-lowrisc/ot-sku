@@ -4,18 +4,23 @@
 
 load("@lowrisc_opentitan//rules:sku.bzl", "sku_cert")
 load("//:cfg.bzl", "STANDARD_SKUS")
+load("//open/keys/ca:ca_configs.bzl", "CA_CONFIGS")
 load("//open/orchestrator:defs.bzl", "standard_sku_cfg")
 
 package(default_visibility = ["//visibility:public"])
 
-# TODO: Update to real OT01 CA certificate and key after keygen.
-sku_cert(
-    name = "ot01_dice_ca",
-    certificate = "//open/keys/ca:dice_ca.pem",
-    key = "nuvoton-ot00-ca-ecdsa-0",
-    key_id = "0x7CDDE6D1C7C7B3A87233A3EF92FD2159A09308DC",
-    key_type = "Token",
-)
+# Generate a CA sku_cert for every CA. There may be more than one CA defined, and multiple
+# SKUs may share a CA.
+[
+    sku_cert(
+        name = "dice_ca_{}".format(ca),
+        certificate = ca_cfg["certificate"],
+        key = ca_cfg["keys"].values()[0],
+        key_id = ca_cfg["key_id"],
+        key_type = ca_cfg.get("sku_cert_keytype") or "Token",
+    )
+    for (ca, ca_cfg) in CA_CONFIGS.items()
+]
 
 # Automatically define configurations for standard SKUs.
 [

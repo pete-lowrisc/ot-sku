@@ -23,7 +23,7 @@ STANDARD_SKUS = {
     "ot01": {
         "sku": {
             "otp": "ot01",
-            "ca_data": "@provisioning_exts//open/keys/ca:ca_data",
+            "ca_data": "@provisioning_exts//open/keys/ca:ca_data_nuvoton_ot00",
             "dice_format": "x509",
             "uds_template": "@provisioning_exts//open/cert:uds_ot01.hjson",
             "host_ext_libs": ["@provisioning_exts//open:ft_ext_lib"],
@@ -42,7 +42,7 @@ STANDARD_SKUS = {
             "otp": "oe01",
         },
         "cfg": {
-            "dice_ca": "@provisioning_exts//open/orchestrator:ot01_dice_ca",
+            "dice_ca": "@provisioning_exts//open/orchestrator:dice_ca_nuvoton_ot00",
             "product": "earlgrey_a2",
             "si_creator": "nuvoton",
             "package": "npcr13",
@@ -72,7 +72,7 @@ STANDARD_SKUS = {
         },
         "cfg": {
             # FIXME use dedicated CA
-            "dice_ca": "@provisioning_exts//open/orchestrator:ot01_dice_ca",
+            "dice_ca": "@provisioning_exts//open/orchestrator:dice_ca_nuvoton_ot00",
             "product": "fake",
             "si_creator": "fake",
             "package": "fake",
