@@ -41,13 +41,13 @@ _ARCHIVES = {
         },
     },
     "ot01": {
-        "presign_perso": {
-            "url": "https://github.com/pete-lowrisc/ot-sku/releases/download/multi_sku_301226_PRESIGN_REL/presign_perso_ot01.tar.xz",
-            "digest": "sha256:2c9118e6cf0153f38ef0b6cb877c492db33d5315779bdb624aa57d040f73f3ad",
+        "perso_release": {
+            "url": "https://github.com/pete-lowrisc/ot-sku/releases/download/multi_sku_301226_POSTSIGN_REL/perso_release_ot01.tar.xz",
+            "digest": "sha256:fa616c2730c4ebd03076f5272f8375ccc9aedb0e3d6e2e20d8d79b9ec5bbc8cd",
         },
-        "presign_rom_ext": {
-            "url": "https://github.com/pete-lowrisc/ot-sku/releases/download/multi_sku_301226_PRESIGN_REL/presign_rom_ext_ot01.tar.xz",
-            "digest": "sha256:836138d35c3d05bd99fcad07a2409a8321b1eb4239d4d2b28d8875b85fa9cf82",
+        "rom_ext_release": {
+            "url": "https://github.com/pete-lowrisc/ot-sku/releases/download/multi_sku_301226_POSTSIGN_REL/rom_ext_release_ot01.tar.xz",
+            "digest": "sha256:f60354f2761e8edf6977ea2c094e75d8602c22690bfebb9376c8c06ea094f032",
         },
     },
 }
